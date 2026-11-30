@@ -160,3 +160,18 @@ test("handles array arguments", async (t) => {
   );
   t.is(result, 15);
 });
+
+test("preserves structured-clone built-ins without mutating caller values", async (t) => {
+  const input = new Map([["bytes", new Uint8Array([1, 2, 3])]]);
+  const result = await offloadFunction((value) => {
+    value.get("bytes")[0] = 9;
+    value.set("date", new Date("2024-01-01T00:00:00.000Z"));
+    return value;
+  }, input);
+
+  t.true(result instanceof Map);
+  t.deepEqual(result.get("bytes"), new Uint8Array([9, 2, 3]));
+  t.deepEqual(result.get("date"), new Date("2024-01-01T00:00:00.000Z"));
+  t.deepEqual(input.get("bytes"), new Uint8Array([1, 2, 3]));
+  t.false(input.has("date"));
+});
