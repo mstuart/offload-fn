@@ -46,6 +46,8 @@ Returns a `Promise` that resolves with the function's return value.
 
 Serializes the function to a string and runs it inside a `Worker` thread. Arguments and return values must be serializable via the [structured clone algorithm](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm).
 
+Supported built-in values such as `Map`, `Date`, and `Uint8Array` retain their types through structured cloning. Ordinary cloned objects and typed arrays backed by non-shared buffers are separate from the caller's original values, so mutations in the worker do not modify the caller's copies.
+
 #### function_
 
 Type: `Function`
