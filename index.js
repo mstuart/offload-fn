@@ -47,8 +47,12 @@ export default function offloadFunction(function_, ...arguments_) {
           message.error.cause === undefined
             ? new Error(message.error.message)
             : new Error(message.error.message, { cause: message.error.cause });
-        error.name = message.error.name;
-        error.stack = message.error.stack;
+        if (typeof message.error.name === "string") {
+          error.name = message.error.name;
+        }
+        if (typeof message.error.stack === "string") {
+          error.stack = message.error.stack;
+        }
         reject(error);
       } else {
         resolve(message.result);

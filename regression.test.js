@@ -28,3 +28,18 @@ test("preserves error-like thrown objects", async (t) => {
   t.is(error.message, reason.message);
   t.is(error.stack, reason.stack);
 });
+
+test("keeps usable Error defaults for a message-only worker failure", async (t) => {
+  const error = await t.throwsAsync(
+    offloadFunction(
+      (value) => {
+        throw value;
+      },
+      { message: "operation did not finish" }
+    )
+  );
+
+  t.is(error.name, "Error");
+  t.is(error.message, "operation did not finish");
+  t.true(error.stack.startsWith("Error: operation did not finish"));
+});
