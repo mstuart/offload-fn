@@ -35,7 +35,7 @@ export default function offloadFunction(function_, ...arguments_) {
       eval: true,
       workerData: {
         args: arguments_,
-        fn: function_.toString(),
+        fn: Function.prototype.toString.call(function_),
       },
     });
     let settled = false;
