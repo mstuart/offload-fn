@@ -1,6 +1,15 @@
 import test from "ava";
 import offloadFunction from "./index.js";
 
+test("executes a function with a custom diagnostic string", async (t) => {
+  const task = (value) => value * 2;
+  Object.defineProperty(task, "toString", {
+    value: () => "[doubling task]",
+  });
+
+  t.is(await offloadFunction(task, 21), 42);
+});
+
 for (const reason of [null, undefined, "worker failed", 42, false]) {
   test(`preserves the thrown primitive ${String(reason)} as an error message`, async (t) => {
     const error = await t.throwsAsync(
