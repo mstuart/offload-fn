@@ -1,3 +1,4 @@
+import process from "node:process";
 import { Worker } from "node:worker_threads";
 
 export default function offloadFunction(function_, ...arguments_) {
@@ -33,6 +34,13 @@ export default function offloadFunction(function_, ...arguments_) {
 
     const worker = new Worker(workerCode, {
       eval: true,
+      // The worker bootstrap uses CommonJS even when the caller is a module eval.
+      execArgv: process.execArgv.filter(
+        (argument, index, nodeFlags) =>
+          argument !== "--input-type" &&
+          !argument.startsWith("--input-type=") &&
+          nodeFlags[index - 1] !== "--input-type"
+      ),
       workerData: {
         args: arguments_,
         fn: Function.prototype.toString.call(function_),
