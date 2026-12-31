@@ -5,7 +5,7 @@ import test from "ava";
 
 const execute = promisify(execFile);
 
-test("runs workers from a module eval caller", async (t) => {
+test("runs workers from eval callers with different module and V8 flags", async (t) => {
   const moduleUrl = new URL("./index.js", import.meta.url).href;
   const script = `
     import offloadFunction from ${JSON.stringify(moduleUrl)};
@@ -13,7 +13,11 @@ test("runs workers from a module eval caller", async (t) => {
     console.log(result);
   `;
 
-  const inputTypes = [["--input-type=module"], ["--input-type", "module"]];
+  const inputTypes = [
+    ["--expose-gc"],
+    ["--input-type=module"],
+    ["--expose-gc", "--input-type", "module"],
+  ];
   const results = await Promise.all(
     inputTypes.map((inputType) =>
       execute(process.execPath, [...inputType, "--eval", script])
