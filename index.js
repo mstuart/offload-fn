@@ -3,32 +3,33 @@ import { Worker } from "node:worker_threads";
 export default function offloadFunction(function_, ...arguments_) {
   return new Promise((resolve, reject) => {
     const workerCode = `
-			const {parentPort, workerData} = require('node:worker_threads');
-			const fn = eval('(' + workerData.fn + ')');
-			Promise.resolve()
-				.then(() => fn(...workerData.args))
-				.then(result => parentPort.postMessage({result}))
-				.catch(thrown => {
-					let error = thrown;
-					if (error === null || (typeof error !== 'object' && typeof error !== 'function')) {
-						error = new Error(String(thrown));
-					}
-					parentPort.postMessage({
-						error: {
-							cause: (() => {
-								try {
-									const cause = error.cause;
-									return cause === undefined ? undefined : String(cause);
-								} catch {
-									return '[unserializable cause]';
-								}
-							})(),
-						message: error.message,
-						name: error.name,
-						stack: error.stack,
-					},
+			import('node:worker_threads').then(({parentPort, workerData}) => {
+				const fn = eval('(' + workerData.fn + ')');
+				Promise.resolve()
+					.then(() => fn(...workerData.args))
+					.then(result => parentPort.postMessage({result}))
+					.catch(thrown => {
+						let error = thrown;
+						if (error === null || (typeof error !== 'object' && typeof error !== 'function')) {
+							error = new Error(String(thrown));
+						}
+						parentPort.postMessage({
+							error: {
+								cause: (() => {
+									try {
+										const cause = error.cause;
+										return cause === undefined ? undefined : String(cause);
+									} catch {
+										return '[unserializable cause]';
+									}
+								})(),
+							message: error.message,
+							name: error.name,
+							stack: error.stack,
+						},
+						});
 					});
-				});
+			});
 		`;
 
     const worker = new Worker(workerCode, {
