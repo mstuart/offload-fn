@@ -52,3 +52,22 @@ test("keeps usable Error defaults for a message-only worker failure", async (t) 
   t.is(error.message, "operation did not finish");
   t.true(error.stack.startsWith("Error: operation did not finish"));
 });
+
+test("preserves a worker error when its stack formatter throws", async (t) => {
+  const error = await t.throwsAsync(
+    offloadFunction(() => {
+      const failure = new Error("operation did not finish");
+      failure.name = "CustomFailure";
+      Object.defineProperty(failure, "stack", {
+        get() {
+          throw new Error("stack formatting failed");
+        },
+      });
+      throw failure;
+    })
+  );
+
+  t.is(error.name, "CustomFailure");
+  t.is(error.message, "operation did not finish");
+  t.true(error.stack.startsWith("CustomFailure: operation did not finish"));
+});
