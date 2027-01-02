@@ -25,7 +25,14 @@ export default function offloadFunction(function_, ...arguments_) {
 								})(),
 							message: error.message,
 							name: error.name,
-							stack: error.stack,
+								stack: (() => {
+									try {
+										const stack = error.stack;
+										return typeof stack === 'string' ? stack : undefined;
+									} catch {
+										return undefined;
+									}
+								})(),
 						},
 						});
 					});
